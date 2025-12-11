@@ -1,14 +1,16 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: maricamp <maricamp@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/12/10 11:21:36 by maricamp          #+#    #+#             */
+/*   Updated: 2025/12/11 13:58:15 by maricamp         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "get_next_line.h"
-
-int	error_control(int fd)
-{
-	if (fd < 0 || BUFFER_SIZE <= 0 || fd >= OPEN_MAX)
-		return (0);
-	if (read(fd, 0, 0) < 0)
-		return (0);
-	return (1);
-}
 
 void	*free_and_null(void *ptr)
 {
@@ -26,23 +28,20 @@ char	*read_file(int fd, char *line)
 	if (!buffer)
 		return (free_and_null(line));
 	read_bytes = 1;
-	while(read_bytes > 0)
+	while (read_bytes > 0)
 	{
 		read_bytes = read(fd, buffer, BUFFER_SIZE);
 		if (read_bytes == -1)
-		{
-			free(buffer);
-			return (NULL);
-		}
+			return (free_and_null(buffer));
 		buffer[read_bytes] = '\0';
 		line = ft_join(line, buffer);
 		if (!line)
 			return (free_and_null(buffer));
-		if (ft_strchr(buffer, '\n'))
-			break;
+		if (ft_strchr (buffer, '\n'))
+			break ;
 	}
-	free(buffer);
-	return(line);
+	free (buffer);
+	return (line);
 }
 
 char	*ft_extract_line(char *line)
@@ -54,12 +53,12 @@ char	*ft_extract_line(char *line)
 	i = 0;
 	if (!line[i])
 		return (NULL);
-	while(line[i] && line[i] != '\n')
+	while (line[i] && line[i] != '\n')
 		i++;
 	len = i;
 	if (line[i] == '\n')
-		len++;  
-	extract_line = (char *)malloc(len + 1);
+		len++;
+	extract_line = malloc(len + 1);
 	if (!extract_line)
 		return (0);
 	i = 0;
@@ -70,7 +69,7 @@ char	*ft_extract_line(char *line)
 	}
 	if (line[i] && line[i] == '\n')
 		extract_line[i++] = '\n';
-	extract_line[i] = '\0'; //si no lo pones el tester empieza a leer mas alla del espacio reservado
+	extract_line[i] = '\0';
 	return (extract_line);
 }
 
@@ -82,17 +81,17 @@ char	*new_line(char *line)
 
 	i = 0;
 	while (line[i] && line[i] != '\n')
-    	i++;
+		i++;
 	if (!line[i])
 	{
-    	free(line);
-    	return (0);
+		free(line);
+		return (NULL);
 	}
-	str = (char *)malloc(ft_strlen(line) - i + 1);
+	str = malloc(ft_strlen(line) - i + 1);
 	if (!str)
 	{
-    	free(line);
-    	return (0);
+		free(line);
+		return (0);
 	}
 	i++;
 	j = 0;
@@ -105,10 +104,10 @@ char	*new_line(char *line)
 
 char	*get_next_line(int fd)
 {
-	static char *line;
+	static char	*line;
 	char		*line_extracted;
 
-	if (!error_control(fd))
+	if (!ft_error_control(fd))
 	{
 		if (line)
 		{
@@ -130,29 +129,3 @@ char	*get_next_line(int fd)
 	line = new_line(line);
 	return (line_extracted);
 }
-
-/*#include <fcntl.h>
-#include <stdio.h>
-
-int main(void)
-{
-    int     fd;
-    char    *line;
-
-    // Cambia aquí el archivo que quieres probar
-    fd = open("test.txt", O_RDONLY);
-    if (fd < 0)
-    {
-        perror("Error abriendo el archivo");
-        return (1);
-    }
-
-    while ((line = get_next_line(fd)) != NULL)
-    {
-        printf("%s", line);
-        free(line);
-    }
-
-    close(fd);
-    return (0);
-}*/
